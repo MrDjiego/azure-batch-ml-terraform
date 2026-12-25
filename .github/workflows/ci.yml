@@ -1,0 +1,29 @@
+name: CI - Validate Modular Terraform
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: [ dev, prod ]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init & Validate (${{ matrix.env }})
+        working-directory: environments/${{ matrix.env }}
+        run: |
+          terraform init -backend=false
+          terraform validate
